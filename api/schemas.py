@@ -1,11 +1,19 @@
 """Contrats d'entrée et de sortie de l'API (Pydantic v2)."""
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class PredictRequest(BaseModel):
     """Requête de prédiction."""
     text: str = Field(..., min_length=1, max_length=2000, description="Texte à classifier",
                       examples=["Livraison rapide, produit conforme, très satisfait"])
+
+    @field_validator("text")
+    @classmethod
+    def refuser_texte_vide(cls, v: str) -> str:
+        """Refuse un texte qui ne contient que des espaces ou des caractères invisibles."""
+        if not v.strip():
+            raise ValueError("texte vide")
+        return v
 
 
 class PredictResponse(BaseModel):
