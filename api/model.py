@@ -11,7 +11,6 @@ sys.path.insert(0, str(RACINE / "src"))
 from predict import charger_modele  # noqa: E402  (fonctions du TP2)
 from predict import predict as _predict  # noqa: E402
 
-# Constante nommée pour le seuil d'abstention
 SEUIL_ABSTENTION = 0.60
 
 
@@ -26,10 +25,11 @@ class SentimentClassifier:
     def predict(self, text: str) -> dict:
         """Renvoie {'label': 'POSITIVE'|'NEGATIVE'|'INDETERMINE', 'score': float, 'text': aperçu}."""
         r = _predict(text)  # lève ValueError si le texte est vide
+        
         label = r["label"].upper()
         score = r["score"]
         
-        # Si le modèle n'est pas assez sûr de lui, on s'abstient.
+        # Logique d'abstention du TP4
         if score < SEUIL_ABSTENTION:
             label = "INDETERMINE"
             
