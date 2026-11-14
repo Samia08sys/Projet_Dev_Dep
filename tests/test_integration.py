@@ -1,9 +1,10 @@
 """Tests d'intégration de l'API (TP4, étape D)."""
-from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+
 import api.main
 import api.model
+
 
 def test_demarrage_reel_charge_le_modele():
     """L'API démarre réellement et le modèle est chargé."""

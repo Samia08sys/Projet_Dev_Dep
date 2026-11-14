@@ -76,7 +76,7 @@ async def predict(request: PredictRequest):
         # On laisse toutes les erreurs (même ValueError) renvoyer un 500,
         # car c'est une panne interne du modèle, pas une erreur du client.
         logger.exception("Erreur lors de la prédiction")
-        raise HTTPException(status_code=500, detail="Erreur interne du serveur")
+        raise HTTPException(status_code=500, detail="Erreur interne du serveur")from None
         
     logger.info("predict: %r -> %s (%.2f)", request.text[:50], result["label"], result["score"])
     return result

@@ -3,8 +3,10 @@ import json
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings, strategies as st
 from fastapi.testclient import TestClient
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
 from api.main import app
 
 MODELE = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"
