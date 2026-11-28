@@ -1,3 +1,8 @@
 {
-  "f1_macro": 0.879
+  "source": "demo",
+  "f1_macro": 0.879,
+  "accuracy": 0.8793,
+  "recall_negative": 0.8852,
+  "n_train": 232,
+  "n_test": 58
 }

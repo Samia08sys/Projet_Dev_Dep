@@ -32,8 +32,8 @@ stages:
       nfiles: 2
     - path: src/train_dvc.py
       hash: md5
-      md5: c2ab859bf4c3990edf88137c6221d742
-      size: 1889
+      md5: 54422cc16393c9648ee011d9f1c35099
+      size: 2155
     params:
       params.yaml:
         train.min_df: 2
@@ -42,8 +42,8 @@ stages:
     outs:
     - path: models/metrics.json
       hash: md5
-      md5: 63b54bc65b8f011112f4058787f702d5
-      size: 25
+      md5: fd6d5f00211ceab7ecc0f36dddc22e4b
+      size: 135
     - path: models/sentiment.joblib
       hash: md5
       md5: 781be0f1e9d8a3c36ed761eb4f93372b
