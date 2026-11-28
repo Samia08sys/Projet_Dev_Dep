@@ -42,5 +42,7 @@ htmlcov/
 src/sentiment_app/modele/*.joblib
 docs/livrable-tp4.txt
 
+data/*
 !data/*.dvc
 !data/.gitignore
+
