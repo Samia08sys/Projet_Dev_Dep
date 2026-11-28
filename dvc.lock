@@ -10,8 +10,8 @@ stages:
       size: 24721
     - path: src/prepare.py
       hash: md5
-      md5: b885ace2af366e2f92bd7d9b69e35543
-      size: 972
+      md5: da67b9a242d8e5b3d3cc3411542d650e
+      size: 976
     params:
       params.yaml:
         prepare.seed: 42
@@ -32,8 +32,8 @@ stages:
       nfiles: 2
     - path: src/train_dvc.py
       hash: md5
-      md5: 3571ec0a8d488d3543fdbc054f93181c
-      size: 1885
+      md5: c2ab859bf4c3990edf88137c6221d742
+      size: 1889
     params:
       params.yaml:
         train.min_df: 2
