@@ -1,0 +1,45 @@
+# Contrôle de version et environnements locaux
+.git
+.github
+.gitignore
+.dvc
+.dvcignore
+.venv
+venv
+# Caches Python et outils
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+# Secrets et configuration locale
+.env
+# Artefacts MLflow / DVC / build
+mlruns
+mlflow.db
+dvc.lock
+dvc.yaml
+params.yaml
+MLproject
+MLproject.txt
+python_env.yaml
+dist
+dist.zip
+build.log
+appliquer_tp6.py
+# Documentation et déploiement
+*.md
+docs/
+etapes/
+docker-compose*.yml
+Dockerfile*
+# Code source non nécessaire à l'API
+notebooks/
+scripts/
+tests/
+#src/
+app/
+#ui/
+data/
+models/

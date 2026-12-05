@@ -14,19 +14,26 @@ import joblib
 MODELE = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"
 
 
-@lru_cache(maxsize=1)
-def charger_modele():
-    """Chargé une seule fois par processus, pas à chaque appel."""
-    if not MODELE.exists():
-        raise FileNotFoundError("models/sentiment.joblib absent : lancez python src/train.py")
-    return joblib.load(MODELE)
+@lru_cache(maxsize=4)
+def _charger_modele_par_chemin(chemin: str):
+    """Charge un modèle une seule fois par chemin (cache LRU)."""
+    fichier = Path(chemin)
+    if not fichier.exists():
+        raise FileNotFoundError(f"{fichier} absent : lancez python src/train.py")
+    return joblib.load(fichier)
 
 
-def predict(texte: str) -> dict:
+def charger_modele(path: Path | None = None):
+    """Charge le modèle depuis `path` (ou MODELE par défaut). Cache par chemin."""
+    chemin = Path(path) if path else MODELE
+    return _charger_modele_par_chemin(str(chemin.resolve()))
+
+
+def predict(texte: str, path: Path | None = None) -> dict:
     """Renvoie {'label': 'positive'|'negative', 'score': float}."""
     if not isinstance(texte, str) or not texte.strip():
         raise ValueError("texte vide")
-    pipeline = charger_modele()
+    pipeline = charger_modele(path)
     etiquette = pipeline.predict([texte])[0]
     score = float(pipeline.predict_proba([texte]).max())
     return {"label": etiquette, "score": round(score, 4)}
