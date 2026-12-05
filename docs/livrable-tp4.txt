@@ -1,0 +1,12 @@
+[OK]   roue présente : sentiment_app-1.0.0-py3-none-any.whl
+[OK]   distribution source présente : sentiment_app-1.0.0.tar.gz
+[OK]   modèle embarqué dans la roue
+[OK]   commande « sentiment » déclarée
+[OK]   pas de tests dans la roue
+[OK]   CHANGELOG.md décrit cette version : [1.0.0]
+[OK]   étiquette Git sur le dernier commit : v1.0.0
+[OK]   installation de la roue dans un environnement neuf
+[OK]   tests lancés sur le paquet installé : 6 passed in 17.33s
+[OK]   commande installée : {"label": "positive", "score": 0.777}
+
+Bilan : CONFORME
