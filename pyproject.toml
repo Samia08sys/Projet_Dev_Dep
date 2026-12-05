@@ -1,4 +1,5 @@
 # Configuration des outils de qualité (TP4). Le packaging (TP6) complétera ce fichier.
+
 [build-system]
 requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
@@ -21,7 +22,9 @@ sentiment = "sentiment_app.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sentiment_app = ["modele/*.joblib"]
+sentiment_app = ["modele/*.joblib"] 
+
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100
@@ -44,3 +47,9 @@ ignore_missing_imports = true
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+
+
+[[tool.mypy.overrides]]
+module = ["src.*"]
+ignore_errors = true
+

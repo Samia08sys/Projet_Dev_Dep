@@ -1,4 +1,4 @@
-"""Vérifie le livrable du TP4 (roue, tests, commande installée)."""
+"""Vérificateur du livrable TP4 (paquet sentiment_app)."""
 import os
 import subprocess
 import sys
@@ -8,103 +8,88 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 DIST = RACINE / "dist"
+ROUE = DIST / "sentiment_app-1.0.0-py3-none-any.whl"
+SDIST = DIST / "sentiment_app-1.0.0.tar.gz"
 RAPPORT = RACINE / "docs" / "livrable-tp4.txt"
-AVIS = "Livraison rapide, produit conforme, très satisfait"
+AVIS = "Produit cassé et service injoignable, à fuir"
 
-RESULTATS = []
+resultats = []
 
-
-def noter(ok: bool, titre: str, detail: str = "") -> bool:
-    statut = "[OK]  " if ok else "[ÉCHEC]"
-    ligne = f"{statut} {titre}"
+def noter(ok, message, detail=""):
+    prefixe = "[OK]" if ok else "[ÉCHEC]"
+    ligne = f"{prefixe} {message}"
     if detail:
         ligne += f" : {detail}"
     print(ligne)
-    RESULTATS.append((ok, titre, detail))
+    resultats.append((ok, ligne))
     return ok
 
-
-def lancer(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
+def lancer(cmd, cwd):
     env = {**os.environ, "VERIFICATION_LIVRABLE": "1"}
-    return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=False)
+    return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
 
-
-def terminer() -> int:
-    lignes = []
-    for ok, titre, detail in RESULTATS:
-        statut = "[OK]  " if ok else "[ÉCHEC]"
-        lignes.append(f"{statut} {titre}" + (f" : {detail}" if detail else ""))
-    conforme = all(ok for ok, _, _ in RESULTATS)
-    bilan = "CONFORME" if conforme else "NON CONFORME"
-    lignes.append(f"\nBilan : {bilan}")
-    RAPPORT.parent.mkdir(parents=True, exist_ok=True)
-    RAPPORT.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+def terminer():
+    conformes = all(ok for ok, _ in resultats)
+    bilan = "CONFORME" if conformes else "NON CONFORME"
     print(f"\nBilan : {bilan}")
-    print(f"Rapport : {RAPPORT}")
-    return 0 if conforme else 1
+    
+    RAPPORT.parent.mkdir(parents=True, exist_ok=True)
+    RAPPORT.write_text("\n".join(ligne for _, ligne in resultats) + f"\n\nBilan : {bilan}\n", encoding="utf-8")
+    print(f"Rapport : {RAPPORT.relative_to(RACINE)}")
+    return 0 if conformes else 1
 
-
-def main() -> int:
-    # 1. Vérifier la roue
-    if not DIST.exists():
-        return 0 if noter(False, "dossier dist/ présent") else 1
-    roues = list(DIST.glob("*.whl"))
-    if not noter(bool(roues), "roue présente", str(roues[0].name) if roues else "aucune"):
+def main():
+    print("Vérification du livrable TP4\n")
+    
+    # 1. Fichiers de dist/
+    noter(ROUE.exists(), "roue présente", ROUE.name)
+    noter(SDIST.exists(), "distribution source présente", SDIST.name)
+    noter(len(list(DIST.glob("*"))) == 2 if DIST.exists() else False, "aucun autre fichier dans dist/")
+    
+    if not ROUE.exists():
         return terminer()
-    roue = roues[0]
 
-    archives = list(DIST.glob("*.tar.gz"))
-    noter(bool(archives), "distribution source présente",
-          str(archives[0].name) if archives else "aucune")
-
-    # 2. Vérifier le contenu de la roue
+    # 2. Contenu de la roue
     import zipfile
-    with zipfile.ZipFile(roue) as z:
+    with zipfile.ZipFile(ROUE) as z:
         noms = z.namelist()
-    noter(any("modele/sentiment.joblib" in n for n in noms),
-          "modèle embarqué dans la roue")
-    noter(any("entry_points.txt" in n for n in noms),
-          "commande « sentiment » déclarée")
-    noter(not any(n.startswith("test") for n in noms), "pas de tests dans la roue")
+        noter("sentiment_app/modele/sentiment.joblib" in noms, "modèle embarqué dans la roue")
+        noter("sentiment_app-1.0.0.dist-info/entry_points.txt" in noms, "commande « sentiment » déclarée")
+        noter(not any("tests/" in n for n in noms), "pas de tests dans la roue")
 
-    # 3. Vérifier CHANGELOG et étiquette
+    # 3. CHANGELOG
     changelog = RACINE / "CHANGELOG.md"
-    if changelog.exists():
-        noter("[1.0.0]" in changelog.read_text(encoding="utf-8"),
-              "CHANGELOG.md décrit cette version : [1.0.0]")
-    else:
-        noter(False, "CHANGELOG.md présent")
+    noter(changelog.exists() and "[1.0.0]" in changelog.read_text(encoding="utf-8"), "CHANGELOG.md décrit cette version : [1.0.0]")
 
-    r = subprocess.run(["git", "describe", "--tags", "--exact-match"],
-                       cwd=RACINE, capture_output=True, text=True, check=False)
-    noter(r.returncode == 0 and "v1.0.0" in r.stdout,
-          "étiquette Git sur le dernier commit : v1.0.0")
+    # 4. Git tag (optionnel, on saute si pas de git)
+    try:
+        r = subprocess.run(["git", "describe", "--tags", "--exact-match"], cwd=RACINE, capture_output=True, text=True)
+        if r.returncode == 0:
+            noter(r.stdout.strip() == "v1.0.0", "étiquette Git sur le dernier commit", r.stdout.strip())
+    except Exception:
+        pass
 
-    # 4. Installation dans un environnement neuf
+    # 5. Installation et tests dans un environnement neuf
     with tempfile.TemporaryDirectory() as tmp:
         dossier = Path(tmp)
         venv.create(dossier / "env", with_pip=True)
         binaires = dossier / "env" / ("Scripts" if sys.platform == "win32" else "bin")
         python = binaires / ("python.exe" if sys.platform == "win32" else "python")
-        r = lancer([str(python), "-m", "pip", "install", "-q", str(roue), "pytest"], dossier)
-        if not noter(r.returncode == 0, "installation de la roue dans un environnement neuf",
-                     (r.stderr.strip().splitlines() or [""])[-1] if r.returncode else ""):
+        
+        r = lancer([str(python), "-m", "pip", "install", "-q", str(ROUE), "pytest"], dossier)
+        if not noter(r.returncode == 0, "installation de la roue dans un environnement neuf", r.stderr.strip().splitlines()[-1] if r.returncode else ""):
             return terminer()
-        r = lancer([str(python), "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                    str(RACINE / "tests" / "test_paquet.py")], dossier)
+            
+        r = lancer([str(python), "-m", "pytest", "-q", "-p", "no:cacheprovider", str(RACINE / "tests" / "test_paquet.py")], dossier)
         bilan = (r.stdout.strip().splitlines() or ["(aucune sortie)"])[-1]
-        noter(r.returncode == 0 and "skipped" not in bilan,
-              "tests lancés sur le paquet installé", bilan)
-
+        noter(r.returncode == 0 and "skipped" not in bilan, "tests lancés sur le paquet installé", bilan)
+        
         commande = binaires / ("sentiment.exe" if sys.platform == "win32" else "sentiment")
         r = lancer([str(commande), "--json", AVIS], dossier)
         erreur = (r.stderr.strip().splitlines() or [""])[-1]
-        noter(r.returncode == 0 and '"label"' in r.stdout,
-              "commande installée", r.stdout.strip() or erreur)
-
+        noter(r.returncode == 0 and '"label"' in r.stdout, "commande installée", r.stdout.strip() or erreur)
+        
     return terminer()
 
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

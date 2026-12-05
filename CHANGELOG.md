@@ -1,15 +1,28 @@
-# Journal des changements
+\# Changelog
 
-## [1.0.0] - 2026-11-14
 
-### Ajouté
-- Paquet Python `sentiment-app` installable via `pip`.
-- Commande `sentiment` pour classer un avis en ligne de commande.
-- Modèle TF-IDF / Régression logistique embarqué dans la roue.
-- Tests du paquet installé (`tests/test_paquet.py`).
-- Vérificateur de livrable (`scripts/verifier_livrable.py`).
 
-### Limites connues
-- Le modèle est entraîné sur des données de démonstration (290 avis).
-- Les performances sur des avis d'autres domaines ne sont pas garanties.
-- La désérialisation d'un fichier Joblib doit être faite avec confiance.
+\## \[1.0.0] - 2026-11-14
+
+
+
+\### Ajouté
+
+\- Version initiale du paquet `sentiment-app`.
+
+\- Commande `sentiment` pour la ligne de commande.
+
+\- Commande `sentiment --json` pour une sortie au format JSON.
+
+\- Modèle entraîné (Scikit-learn) embarqué dans la roue.
+
+\- Tests de vérification du paquet installé.
+
+
+
+\### Limites connues
+
+\- Le modèle est entraîné sur un jeu de démonstration.
+
+\- Les avis ironiques ou complexes peuvent être mal classifiés.
+
