@@ -46,3 +46,5 @@ data/*
 !data/*.dvc
 !data/.gitignore
 
+data/chroma/
+build.log
